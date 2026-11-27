@@ -137,6 +137,31 @@ To ensure complete reproducibility and security, FinSight AI includes an audited
 
 ---
 
+## Architecture & API Reference
+
+```mermaid
+flowchart LR
+    UI["React 19 + Vite Frontend (:5173)"] -->|HTTPS / Session Cookie + X-CSRF-Token| GW["Rust Axum API Gateway (:8080)"]
+    GW -->|Internal Token Auth| AI["FastAPI AI Service (:8000)"]
+    GW -->|Session & Auth Queries| DB2[("IBM Db2 12.1.5.0 (:50000)")]
+    AI -->|SQL Tools + VECTOR_DISTANCE| DB2
+    AI -->|Mode B Synthesis| GEM["Google Gemini (Optional / Fallback to Mode A)"]
+```
+
+### Rust API Gateway Endpoints (`/api/v1`)
+
+| Group | Method & Path | Purpose |
+| :--- | :--- | :--- |
+| **Health** | `GET /health` | Gateway health check |
+| **Auth** | `POST /api/v1/auth/register`, `POST /login`, `POST /logout`, `GET /me` | Argon2id auth & Db2 session management |
+| **AI** | `POST /api/v1/ai/chat`, `POST /api/v1/ai/search`, `GET /api/v1/ai/status` | Grounded assistant, semantic vector search, mode status |
+| **Financial** | `GET /api/v1/dashboard/summary`, `GET /api/v1/transactions` | Reconciled metrics & tenant-scoped ledger |
+| **Anomalies** | `GET /api/v1/anomalies`, `GET /:alert_id`, `POST /:alert_id/explain`, `PATCH /:alert_id/status` | Anomaly listing, explanation & review workflow |
+| **Insights** | `GET /api/v1/insights`, `GET /api/v1/reports/monthly` | MoM expenditure shifts & monthly audit reports |
+| **CSV Import** | `POST /api/v1/imports/preview`, `POST /commit`, `GET /history`, `GET /:import_id`, `POST /:import_id/retry-indexing` | 4-step CSV ingestion, deduplication & vector indexing |
+
+---
+
 ## Tech Stack
 
 | Layer | Technologies |
@@ -163,7 +188,7 @@ To ensure complete reproducibility and security, FinSight AI includes an audited
 
 ### 1. Clone the Submission Repository
 ```bash
-git clone https://github.com/KunalGolaIBM/IBM_Db2_TechX_Project_Submission.git
+git clone -b submission/finsight-ai https://github.com/abhinavkhokhar-bit/IBM_Db2_TechX_Project_Submission.git
 cd IBM_Db2_TechX_Project_Submission/submissions/finsight-ai
 ```
 
